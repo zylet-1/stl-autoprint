@@ -1,61 +1,61 @@
 # STL AutoPrint
 
-Aplikacja Rinkhals dla drukarki Anycubic Kobra 3 V2 (i innych Kobra
-z Rinkhals): wykrywa pliki **.stl** na drukarce albo pendrive USB
-i sama generuje z nich **.gcode**, który pojawia się na liście plików
-do druku (Moonraker/Mainsail, ekran drukarki).
+A Rinkhals app for the Anycubic Kobra 3 V2 printer (and other Kobra
+printers with Rinkhals): it detects **.stl** files on the printer or a
+USB flash drive and automatically generates **.gcode** from them, which
+appears in the list of files to print (Moonraker/Mainsail, the printer
+screen).
 
-## Jak to działa
+## How it works
 
-- Aplikacja co 5 sekund skanuje katalog `gcodes` Moonrakera oraz dysk
-  USB (`/mnt/udisk`).
-- Dla każdego nowego lub zmienionego pliku `.stl` prosty slicer
-  w Pythonie generuje `.gcode` o tej samej nazwie bazowej w katalogu
-  `gcodes`.
-- Model jest centrowany na stole 255×255 mm i stawiany na stole.
-  Warstwy 0,2 mm, obrysy z przecięć trójkątów, wypełnienie liniowe
-  co 2,5 mm naprzemiennie X/Y, dysza 0,4 mm, filament 1,75 mm.
-- Start: wybór slotu ACE Pro, nagrzewanie stołu i dyszy, home,
+- Every 5 seconds, the app scans Moonraker's `gcodes` directory and the
+  USB drive (`/mnt/udisk`).
+- For each new or changed `.stl` file, a simple Python slicer generates
+  a `.gcode` file with the same base name in the `gcodes` directory.
+- The model is centered on the 255×255 mm bed and placed on the bed.
+  0.2 mm layers, outlines from triangle intersections, linear infill
+  every 2.5 mm alternating X/Y, 0.4 mm nozzle, 1.75 mm filament.
+- Start: ACE Pro slot selection, bed and nozzle heating, homing,
   purge line.
 
-## Ustawienia i end g-code
+## Settings and end g-code
 
-Strona ustawień: `http://IP-DRUKARKI:7131/`
+Settings page: `http://PRINTER-IP:7131/`
 
-- slot ACE Pro (1–4, domyślnie 3),
-- temperatury stołu i dyszy,
-- wysokość warstwy,
-- **end g-code** — własny G-code doklejany na końcu każdego
-  wygenerowanego pliku, np. melodia buzzera M300 po zakończeniu
-  wydruku. Domyślnie wpisana jest melodia M300 Oskara.
+- ACE Pro slot (1–4, default 3),
+- bed and nozzle temperatures,
+- layer height,
+- **end g-code** — your own G-code appended at the end of every
+  generated file, e.g. an M300 buzzer melody after the print finishes.
+  Oskar's M300 melody is entered by default.
 
-Ustawienia zapisują się w `settings.json` w katalogu aplikacji.
-Po zmianie ustawień pliki STL są przeliczane od nowa.
+Settings are saved in `settings.json` in the app directory.
+After the settings are changed, the STL files are re-sliced from scratch.
 
-Endpointy: `GET /` (strona), `GET/POST /settings`, `GET /status`.
+Endpoints: `GET /` (page), `GET/POST /settings`, `GET /status`.
 
-## Instalacja (.swu)
+## Installation (.swu)
 
-Wymagany zainstalowany Rinkhals.
+Rinkhals must be installed.
 
-1. Pobierz plik .swu dla swojego modelu:
+1. Download the .swu file for your model:
    - `app-stl-autoprint-k2p-k3.swu` — Kobra 2 Pro / 3 / 3 V2
    - `app-stl-autoprint-ks1.swu` — Kobra S1
    - `app-stl-autoprint-k3m.swu` — Kobra 3 Max
-2. Skopiuj go na pendrive FAT32 jako `aGVscF9zb3Nf/update.swu`.
-3. Włóż pendrive do włączonej drukarki i poczekaj na piknięcie.
-4. Włącz aplikację **STL AutoPrint** w Manage apps.
+2. Copy it to a FAT32 USB flash drive as `aGVscF9zb3Nf/update.swu`.
+3. Insert the flash drive into the powered-on printer and wait for the beep.
+4. Enable the **STL AutoPrint** app in Manage apps.
 
-## Ograniczenia prostego slicera
+## Limitations of the simple slicer
 
-To nie jest zamiennik Anycubic Slicer Next / Orca. Slicer jest celowo
-prosty, bo działa na słabym procesorze drukarki:
+This is not a replacement for Anycubic Slicer Next / Orca. The slicer is
+deliberately simple because it runs on the printer's weak processor:
 
-- brak podpór (supportów) — modele z nawisami wyjdą słabo,
-- jeden obrys (ściana), wypełnienie liniowe co 2,5 mm,
-- brak brimu/raftu, brak mostów (bridging),
-- jeden kolor/filament (wybrany slot ACE),
-- duże modele z wieloma trójkątami tną się dłużej.
+- no supports — models with overhangs will come out poorly,
+- one outline (wall), linear infill every 2.5 mm,
+- no brim/raft, no bridging,
+- one color/filament (the selected ACE slot),
+- large models with many triangles take longer to slice.
 
-Do poważnych wydruków nadal tnij w slicerze na komputerze.
-STL AutoPrint jest do szybkich, prostych modeli prosto z pendrive'a.
+For serious prints, still slice in a slicer on your computer.
+STL AutoPrint is for quick, simple models straight from a USB flash drive.
